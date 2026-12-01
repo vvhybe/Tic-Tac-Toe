@@ -54,7 +54,8 @@ resvg --skip-system-fonts --use-fonts-dir assets/fonts --resources-dir public as
 ## Licence
 
 The code is MIT. The app icon and the vvhybe name and mark are not covered, and the fonts are under the SIL Open
-Font License. The 2022 version at the `original` tag keeps its Apache 2.0 licence. See [LICENSE](LICENSE).
+Font License. The 2022 version at the `original` tag keeps its Apache 2.0 licence. See [LICENSE](LICENSE) and
+[NOTICE](NOTICE).
 
 ---
 
