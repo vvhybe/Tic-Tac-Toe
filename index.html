@@ -1,60 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Fancy Tic-Tac-Toe Web Game">
-    <link rel="stylesheet" href="styles/style.css">
-    <link rel="shortcut icon" href="logo/logo.png" type="image/png">
-    <script defer src="app/app.js"></script>
-    <title>TickTacToe</title>
-</head>
-<body>
-    <div class="title">
-        <marquee><span>YB</span><sub>7</sub> Tic Tac Toe</marquee>
-    </div>
-    <div class="start">
-        <button class="startBtn activeGame" id="startBtn"><h3>start</h3></button>
-    </div>
-    <section class="board" Tic-Tac-Toe>
-        <div row class="row">
-            <div col class="col"></div>
-            <div col class="col"></div>
-            <div col class="col"></div>
-        </div>
-        <div row class="row">
-            <div col class="col"></div>
-            <div col class="col"></div>
-            <div col class="col"></div>
-        </div>
-        <div row class="row">
-            <div col class="col"></div>
-            <div col class="col"></div>
-            <div col class="col"></div>
-        </div>
-    </section>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#070708" />
+    <title>tic-tac-toe · a vvhybe app</title>
+    <meta
+      name="description"
+      content="Noughts and crosses, in neon: two players on one screen, or you against the computer, easy or unbeatable."
+    />
+    <link rel="canonical" href="https://tictactoe.vvhybe.app/" />
 
-    <article class="resultMsg" id="resultMsg">
-        <div icon-winner class="displaySymbol">        
-        </div>
-        <div class="message">
-            <h1 id="resultTitle"></h1>
-        </div>
-        <button class="restartBtn" id="restart">restart</button>
-    </article>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="vvhybe.app" />
+    <meta property="og:title" content="tic-tac-toe · a vvhybe app" />
+    <meta
+      property="og:description"
+      content="Noughts and crosses, in neon: two players on one screen, or you against the computer, easy or unbeatable."
+    />
+    <meta property="og:url" content="https://tictactoe.vvhybe.app/" />
+    <meta property="og:image" content="https://tictactoe.vvhybe.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="tic-tac-toe's neon X over its pink O, and its name" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <template id="O">
-        <div circle class="circle"></div>
-    </template>
-
-    <template id="X">
-        <div ex class="ex">
-            <div class="stk1"></div>
-            <div class="stk2"></div>
-        </div>
-    </template>
-
-    <script src="https://code.iconify.design/iconify-icon/1.0.1/iconify-icon.min.js"></script>
-</body>
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body class="bg-bg text-fg antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
