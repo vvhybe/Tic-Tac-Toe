@@ -90,14 +90,18 @@ test("a click while the computer thinks doesn't count", async ({ page }) => {
   await expect(cells(page, "O")).toHaveCount(1);
 });
 
-test("the score and the opponent survive a reload", async ({ page }) => {
+test("each opponent keeps its own score, and the scores and the opponent survive a reload", async ({ page }) => {
   await page.getByRole("button", { name: "start" }).click();
   await playToAWin(page);
   await expect(status(page)).toHaveText("O wins");
   await opponent(page, "easy computer");
+  // a win between two players is no win against the computer
+  await expect(tally(page, "you")).toHaveText("0");
   await page.reload();
-  await expect(tally(page, "you")).toHaveText("1");
   await expect(page.getByRole("button", { name: "easy computer" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tally(page, "you")).toHaveText("0");
+  await opponent(page, "two players");
+  await expect(tally(page, "O")).toHaveText("1");
 });
 
 test.describe("a broken save", () => {

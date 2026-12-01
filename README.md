@@ -12,7 +12,8 @@ Noughts and crosses, in neon.
   or **unbeatable** (it plays minimax, so the best you'll get is a tie).
 - O goes first. A line of three wins, a full board is a tie, and the result comes up over the board with a way to
   go again.
-- The score and your choice of opponent are kept in your browser, and nowhere else.
+- A score for each opponent (a win between two players is no win against the computer), kept with your choice of
+  opponent in your browser, and nowhere else.
 - Plays from the keyboard: the arrow keys move between the cells, Enter or Space plays.
 - Night by default, paper when your device is in light mode. Installs to a home screen.
 

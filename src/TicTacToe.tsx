@@ -9,6 +9,7 @@ import {
   outcome,
   reducer,
   save,
+  scoreOf,
   turnOf,
   type Action,
   type Mark,
@@ -18,7 +19,8 @@ import { cx } from "./lib/cx";
 
 /*
  * tic-tac-toe, as first built in 2022: a glass board, a cyan X and a pink O in neon, the result coming up over
- * the board with a way to go again. Since then: the score is kept, and X can be the computer, easy or unbeatable.
+ * the board with a way to go again. Since then: X can be the computer, easy or unbeatable, and a score is kept
+ * against each opponent.
  */
 
 /** how long the computer takes to make up its mind */
@@ -98,7 +100,7 @@ function arrows(e: React.KeyboardEvent<HTMLDivElement>) {
   cells[to].focus();
 }
 
-/** The score and the opponent as this browser left them; private windows and blocked storage start fresh. */
+/** The scores and the opponent as this browser left them; private windows and blocked storage start fresh. */
 function recall() {
   try {
     return load(localStorage.getItem(STORAGE_KEY));
@@ -116,13 +118,15 @@ const OPPONENTS: { id: Opponent; label: string; computer: boolean }[] = [
 /** tic-tac-toe: two players on one screen, or one against the computer. */
 export function TicTacToe() {
   const [state, dispatch] = useReducer(reducer, null, recall);
-  const { board, started, score, opponent } = state;
+  const { board, started, opponent } = state;
+  // each opponent keeps its own score: the board shows the one being played
+  const score = scoreOf(state);
   const cells = useRef<HTMLDivElement>(null);
   const end = outcome(board);
   const turn = turnOf(board);
   const cpu = opponent !== "friend";
   const thinking = started && cpu && turn === CPU && !end;
-  // what's kept between visits: the score and the opponent, nothing of the board
+  // what's kept between visits: every opponent's score and the opponent, nothing of the board
   const kept = save(state);
 
   useEffect(() => {

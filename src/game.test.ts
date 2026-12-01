@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { type Cell, type State, easyMove, load, outcome, perfectMove, reducer, save, turnOf } from "./game";
+import { type Cell, type State, easyMove, load, outcome, perfectMove, reducer, save, scoreOf, turnOf } from "./game";
 
 /** A board from nine characters, row by row: "XX.OO...." */
 const board = (cells: string): Cell[] => [...cells].map((c) => (c === "O" || c === "X" ? c : null));
 
 const EMPTY = board(".........");
-const FRESH: State = { board: EMPTY, started: false, score: { O: 0, X: 0, tie: 0 }, opponent: "friend" };
+const ZERO = { O: 0, X: 0, tie: 0 };
+const FRESH: State = {
+  board: EMPTY,
+  started: false,
+  scores: { friend: ZERO, easy: ZERO, unbeatable: ZERO },
+  opponent: "friend",
+};
 const playing = (cells: string, over: Partial<State> = {}): State => ({
   ...FRESH,
   started: true,
@@ -45,16 +51,24 @@ describe("reducer", () => {
   });
 
   it("scores a win for the winner and a full board as a tie", () => {
-    expect(reducer(playing("OO.XX...."), { type: "play", at: 2 }).score).toEqual({ O: 1, X: 0, tie: 0 });
-    expect(reducer(playing("OXOOXXXO."), { type: "play", at: 8 }).score).toEqual({ O: 0, X: 0, tie: 1 });
+    expect(scoreOf(reducer(playing("OO.XX...."), { type: "play", at: 2 }))).toEqual({ O: 1, X: 0, tie: 0 });
+    expect(scoreOf(reducer(playing("OXOOXXXO."), { type: "play", at: 8 }))).toEqual({ O: 0, X: 0, tie: 1 });
   });
 
-  it("starts a new board for a new opponent, and keeps the score", () => {
-    const s = playing("OX.......", { score: { O: 2, X: 1, tie: 0 } });
+  it("counts a game against the opponent it was played against, and no other", () => {
+    const next = reducer(playing("OO.XX....", { opponent: "easy" }), { type: "play", at: 2 });
+    expect(next.scores.easy).toEqual({ O: 1, X: 0, tie: 0 });
+    expect(next.scores.friend).toEqual(ZERO);
+    expect(next.scores.unbeatable).toEqual(ZERO);
+  });
+
+  it("starts a new board for a new opponent, and shows that opponent's own score", () => {
+    const s = playing("OX.......", { scores: { ...FRESH.scores, friend: { O: 2, X: 1, tie: 0 } } });
     const next = reducer(s, { type: "opponent", opponent: "easy" });
     expect(next.board).toEqual(EMPTY);
     expect(next.opponent).toBe("easy");
-    expect(next.score).toEqual({ O: 2, X: 1, tie: 0 });
+    expect(scoreOf(next)).toEqual(ZERO);
+    expect(next.scores.friend).toEqual({ O: 2, X: 1, tie: 0 });
     expect(next.started).toBe(true);
   });
 
@@ -63,10 +77,11 @@ describe("reducer", () => {
     expect(reducer(s, { type: "opponent", opponent: "friend" })).toBe(s);
   });
 
-  it("clears the score and keeps the board", () => {
-    const s = playing("OX.......", { score: { O: 2, X: 1, tie: 3 } });
+  it("clears the current opponent's score, and keeps the board and the others", () => {
+    const scores = { friend: { O: 2, X: 1, tie: 3 }, easy: { O: 1, X: 0, tie: 0 }, unbeatable: ZERO };
+    const s = playing("OX.......", { scores });
     const next = reducer(s, { type: "clear" });
-    expect(next.score).toEqual({ O: 0, X: 0, tie: 0 });
+    expect(next.scores).toEqual({ ...scores, friend: ZERO });
     expect(next.board).toEqual(s.board);
   });
 });
@@ -117,16 +132,23 @@ describe("perfectMove", () => {
 });
 
 describe("load and save", () => {
-  it.each([null, "not json", "[]", '{"score":{"O":-1,"X":"2"}}', '{"opponent":"god"}', '{"score":{"O":1.5}}'])(
-    "starts fresh from %s",
-    (raw) => {
-      expect(load(raw)).toEqual(FRESH);
-    },
-  );
+  it.each([
+    null,
+    "not json",
+    "[]",
+    '{"scores":[]}',
+    '{"scores":{"friend":{"O":-1,"X":"2"}}}',
+    '{"scores":{"easy":{"O":1.5}}}',
+    '{"opponent":"god"}',
+    '{"score":{"O":3}}',
+  ])("starts fresh from %s", (raw) => {
+    expect(load(raw)).toEqual(FRESH);
+  });
 
-  it("keeps the score and the opponent, and nothing else", () => {
-    const s = playing("OX.......", { score: { O: 3, X: 1, tie: 2 }, opponent: "unbeatable" });
-    expect(JSON.parse(save(s))).toEqual({ score: { O: 3, X: 1, tie: 2 }, opponent: "unbeatable" });
-    expect(load(save(s))).toEqual({ ...FRESH, score: s.score, opponent: "unbeatable" });
+  it("keeps every opponent's score and the opponent, and nothing else", () => {
+    const scores = { friend: { O: 3, X: 1, tie: 2 }, easy: { O: 4, X: 0, tie: 1 }, unbeatable: { O: 0, X: 2, tie: 5 } };
+    const s = playing("OX.......", { scores, opponent: "unbeatable" });
+    expect(JSON.parse(save(s))).toEqual({ scores, opponent: "unbeatable" });
+    expect(load(save(s))).toEqual({ ...FRESH, scores, opponent: "unbeatable" });
   });
 });

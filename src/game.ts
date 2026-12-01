@@ -8,9 +8,11 @@ export type Cell = Mark | null;
 /** who plays X: a friend on the same screen, or the computer, easy or unbeatable */
 export type Opponent = "friend" | "easy" | "unbeatable";
 export type Score = Record<Mark | "tie", number>;
+/** a score for each opponent: a win between two players is no win against the computer */
+export type Scores = Record<Opponent, Score>;
 export type Outcome = { winner: Mark; line: readonly number[] } | { winner: null };
 
-export type State = { board: Cell[]; started: boolean; score: Score; opponent: Opponent };
+export type State = { board: Cell[]; started: boolean; scores: Scores; opponent: Opponent };
 export type Action =
   | { type: "start" }
   | { type: "play"; at: number }
@@ -26,6 +28,10 @@ export const STORAGE_KEY = "tictactoe";
 const EMPTY: Cell[] = Array(9).fill(null);
 const NONE: Score = { O: 0, X: 0, tie: 0 };
 const OPPONENTS: readonly Opponent[] = ["friend", "easy", "unbeatable"];
+const NO_SCORES: Scores = { friend: NONE, easy: NONE, unbeatable: NONE };
+
+/** the score against the opponent being played */
+export const scoreOf = (s: State): Score => s.scores[s.opponent];
 
 const LINES = [
   [0, 1, 2],
@@ -105,37 +111,46 @@ export function reducer(s: State, a: Action): State {
       // a new opponent starts a new game
       return a.opponent === s.opponent ? s : { ...s, opponent: a.opponent, board: EMPTY };
     case "clear":
-      return { ...s, score: NONE };
+      return { ...s, scores: { ...s.scores, [s.opponent]: NONE } };
     case "play": {
       if (!s.started || s.board[a.at] || outcome(s.board)) return s;
       const board = place(s.board, a.at, turnOf(s.board));
       const end = outcome(board);
       if (!end) return { ...s, board };
       const won = end.winner ?? "tie";
-      return { ...s, board, score: { ...s.score, [won]: s.score[won] + 1 } };
+      const score = scoreOf(s);
+      return { ...s, board, scores: { ...s.scores, [s.opponent]: { ...score, [won]: score[won] + 1 } } };
     }
   }
 }
 
 const count = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0);
 
-/** The score and the opponent as this browser last left them; a fresh game from anything else. */
+const record = (v: unknown): Record<string, unknown> =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+
+/** One saved score, each count a whole number from 0, anything else 0. */
+function tally(v: unknown): Score {
+  const t = record(v);
+  return { O: count(t.O), X: count(t.X), tie: count(t.tie) };
+}
+
+/** The scores and the opponent as this browser last left them; a fresh game from anything else. */
 export function load(raw: string | null): State {
-  const fresh: State = { board: EMPTY, started: false, score: NONE, opponent: "friend" };
+  const fresh: State = { board: EMPTY, started: false, scores: NO_SCORES, opponent: "friend" };
   let saved: unknown;
   try {
     saved = JSON.parse(raw ?? "null");
   } catch {
     return fresh;
   }
-  if (!saved || typeof saved !== "object") return fresh;
-  const { score, opponent } = saved as { score?: unknown; opponent?: unknown };
-  const tally = (score && typeof score === "object" ? score : {}) as Partial<Record<keyof Score, unknown>>;
+  const { scores, opponent } = record(saved);
+  const kept = record(scores);
   return {
     ...fresh,
     opponent: OPPONENTS.find((o) => o === opponent) ?? "friend",
-    score: { O: count(tally.O), X: count(tally.X), tie: count(tally.tie) },
+    scores: { friend: tally(kept.friend), easy: tally(kept.easy), unbeatable: tally(kept.unbeatable) },
   };
 }
 
-export const save = (s: State) => JSON.stringify({ score: s.score, opponent: s.opponent });
+export const save = (s: State) => JSON.stringify({ scores: s.scores, opponent: s.opponent });
